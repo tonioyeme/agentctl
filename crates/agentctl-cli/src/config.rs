@@ -34,6 +34,18 @@ pub struct AppConfig {
     pub agents: Vec<AgentConfig>,
     #[serde(default)]
     pub monitor: MonitorConfig,
+    #[serde(default)]
+    pub bot: BotConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct BotConfig {
+    #[serde(default)]
+    pub token: Option<String>,
+    #[serde(default)]
+    pub authorized_users: Vec<i64>,
+    #[serde(default)]
+    pub chat_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -173,6 +185,7 @@ impl AppConfig {
             settings: Settings::default(),
             agents: Vec::new(),
             monitor: MonitorConfig::default(),
+            bot: BotConfig::default(),
         })
     }
 
@@ -364,6 +377,7 @@ telegram_chat_id = "12345"
                 auth: None,
             }],
             monitor: MonitorConfig::default(),
+            bot: BotConfig::default(),
         };
         assert!(config.validate().is_err());
     }
@@ -388,6 +402,7 @@ telegram_chat_id = "12345"
                 auth: None,
             }],
             monitor: MonitorConfig::default(),
+            bot: BotConfig::default(),
         };
         assert!(config.validate().is_err());
     }

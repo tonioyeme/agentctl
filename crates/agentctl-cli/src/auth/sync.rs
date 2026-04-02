@@ -100,7 +100,7 @@ pub fn import_from_agent(agent: &AgentConfig, pool: &mut AuthPool) -> Result<Vec
                 .with_context(|| format!("Failed to read: {}", expanded.display()))?;
             let json: serde_json::Value = serde_json::from_str(&content)
                 .with_context(|| format!("Failed to parse JSON: {}", expanded.display()))?;
-            let imported = pool.import_from_auth_profiles(&json);
+            let imported = pool.import_from_auth_profiles_json(&json);
             Ok(imported)
         }
         _ => {
@@ -115,12 +115,7 @@ pub fn import_from_agent(agent: &AgentConfig, pool: &mut AuthPool) -> Result<Vec
 
 /// Import from a raw auth-profiles.json path
 pub fn import_from_path(path: &Path, pool: &mut AuthPool) -> Result<Vec<String>> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read: {}", path.display()))?;
-    let json: serde_json::Value = serde_json::from_str(&content)
-        .with_context(|| format!("Failed to parse JSON: {}", path.display()))?;
-    let imported = pool.import_from_auth_profiles(&json);
-    Ok(imported)
+    pool.import_from_auth_profiles_file(path)
 }
 
 /// Reload an agent after config change

@@ -1,37 +1,19 @@
-[package]
-name = "agentctl"
-version = "1.0.0"
+[workspace]
+members = ["crates/agentctl-auth", "crates/agentctl-cli"]
+resolver = "2"
+
+[workspace.package]
 edition = "2021"
-description = "AI Agent Process Manager — like pm2/supervisord for local AI agent daemons"
 authors = ["potato"]
 license = "AGPL-3.0-or-later"
 repository = "https://github.com/tonitangpotato/agentctl"
-readme = "README.md"
-keywords = ["ai", "agent", "process-manager", "launchd", "systemd"]
-categories = ["command-line-utilities", "development-tools"]
 
-[[bin]]
-name = "agentctl"
-path = "src/main.rs"
-
-[dependencies]
-clap = { version = "4", features = ["derive"] }
+[workspace.dependencies]
+agentctl-auth = { path = "crates/agentctl-auth" }
 serde = { version = "1", features = ["derive"] }
-toml = "0.8"
 serde_json = "1"
-serde_yaml = "0.9"
+toml = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time", "signal"] }
-colored = "2"
-tabled = "0.17"
-nix = { version = "0.29", features = ["signal", "process", "user"] }
-dirs = "5"
-shellexpand = "3"
-plist = "1"
 anyhow = "1"
-chrono = { version = "0.4", features = ["serde"] }
-glob = "0.3"
-dialoguer = "0.11"
-
-[dev-dependencies]
-tempfile = "3"
+tracing = "0.1"

@@ -173,6 +173,8 @@ enum BotCommands {
         #[arg(long)]
         token: String,
     },
+    /// Run the Telegram bot (long polling)
+    Run,
 }
 
 // ─── Display Wrappers (for tabled) ─────────────────────────────────────────
@@ -604,10 +606,10 @@ async fn cmd_auth(config_path: &Path, command: AuthCommands, json: bool) -> Resu
                     .get(&name)
                     .ok_or_else(|| anyhow::anyhow!("Credential '{}' not found", name))?;
                 output::info(&format!("Testing {}...", name));
-                vec![auth::test::test_credential(&name, cred).await]
+                vec![auth::test_credential(&name, cred).await]
             } else {
                 output::info("Testing all credentials...");
-                auth::test::test_all(&pool).await
+                auth::test_all(&pool).await
             };
 
             if json {
@@ -919,6 +921,7 @@ fn cmd_init(config_path: &Path) -> Result<()> {
         settings: config::Settings::default(),
         agents,
         monitor: config::MonitorConfig::default(),
+        bot: config::BotConfig::default(),
     };
 
     app_config.save(config_path)?;
@@ -952,6 +955,7 @@ fn cmd_config(config_path: &PathBuf, command: ConfigCommands, json: bool) -> Res
                     settings: config::Settings::default(),
                     agents: Vec::new(),
                     monitor: config::MonitorConfig::default(),
+                    bot: config::BotConfig::default(),
                 };
                 default.save(config_path)?;
                 output::info(&format!("Created default config at {}", config_path.display()));
@@ -1081,6 +1085,10 @@ async fn cmd_bot(config_path: &Path, command: BotCommands) -> Result<()> {
     match command {
         BotCommands::Setup { token } => {
             bot::setup(&token, config_path).await?;
+        }
+        BotCommands::Run => {
+            // TODO: Implement bot run command
+            unimplemented!("Bot run command not yet implemented");
         }
     }
     Ok(())

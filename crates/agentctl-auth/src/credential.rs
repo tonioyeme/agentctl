@@ -1,12 +1,8 @@
-pub mod pool;
-pub mod sync;
-pub mod test;
-pub mod writers;
+//! Core credential types.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
-/// A credential in the auth pool
+/// A credential in the auth pool.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Credential {
     pub provider: String,
@@ -18,7 +14,21 @@ pub struct Credential {
     pub keychain_service: Option<String>,
 }
 
-/// Usage statistics for a credential
+impl Credential {
+    /// Get the resolved token value.
+    ///
+    /// Returns `None` if the credential uses keychain storage (caller must resolve).
+    pub fn resolved_token(&self) -> Option<&str> {
+        self.token.as_deref()
+    }
+
+    /// Whether this credential is an OAuth credential.
+    pub fn is_oauth(&self) -> bool {
+        self.cred_type == "oauth"
+    }
+}
+
+/// Usage statistics for a credential.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct UsageStats {
     #[serde(default)]
@@ -29,20 +39,7 @@ pub struct UsageStats {
     pub cooldown_until: Option<u64>,
 }
 
-/// The complete auth pool (serialized to ~/.agentctl/auth.toml)
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct AuthPool {
-    #[serde(default)]
-    pub pool: HashMap<String, Credential>,
-    #[serde(default)]
-    pub defaults: HashMap<String, String>,
-    #[serde(default)]
-    pub order: HashMap<String, Vec<String>>,
-    #[serde(default)]
-    pub usage_stats: HashMap<String, UsageStats>,
-}
-
-/// Result of testing a credential against an API
+/// Result of testing a credential against an API.
 #[derive(Debug, Clone, Serialize)]
 pub struct TestResult {
     pub credential_name: String,

@@ -79,7 +79,7 @@ impl<'a> Registry<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::{MonitorConfig, Settings};
+    use crate::config::{BotConfig, MonitorConfig, Settings};
 
     fn test_config() -> AppConfig {
         AppConfig {
@@ -124,6 +124,7 @@ mod tests {
                 },
             ],
             monitor: MonitorConfig::default(),
+            bot: BotConfig::default(),
         }
     }
 

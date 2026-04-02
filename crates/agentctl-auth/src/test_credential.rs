@@ -1,8 +1,11 @@
-use super::{AuthPool, Credential, TestResult};
+//! Test credentials against provider APIs.
+
+use crate::credential::{Credential, TestResult};
+use crate::pool::AuthPool;
 use anyhow::Result;
 use std::time::Instant;
 
-/// Test a single credential against its provider's API
+/// Test a single credential against its provider's API.
 pub async fn test_credential(name: &str, credential: &Credential) -> TestResult {
     let start = Instant::now();
 
@@ -41,29 +44,26 @@ pub async fn test_credential(name: &str, credential: &Credential) -> TestResult 
     }
 }
 
-/// Test all credentials in the pool
+/// Test all credentials in the pool.
 pub async fn test_all(pool: &AuthPool) -> Vec<TestResult> {
     let mut results = Vec::new();
-
     for (name, cred) in pool.all_credentials() {
         let result = test_credential(name, cred).await;
         results.push(result);
     }
-
     results
 }
 
-/// Test an Anthropic API key
+/// Test an Anthropic API key.
 async fn test_anthropic(credential: &Credential) -> Result<(bool, u16)> {
     let token = credential
-        .token
-        .as_ref()
+        .resolved_token()
         .ok_or_else(|| anyhow::anyhow!("Credential has no token"))?;
 
     let client = reqwest::Client::new();
     let response = client
         .post("https://api.anthropic.com/v1/messages")
-        .header("x-api-key", token.as_str())
+        .header("x-api-key", token)
         .header("anthropic-version", "2023-06-01")
         .header("content-type", "application/json")
         .body(r#"{"model":"claude-sonnet-4-20250514","max_tokens":1,"messages":[{"role":"user","content":"hi"}]}"#)
@@ -71,17 +71,14 @@ async fn test_anthropic(credential: &Credential) -> Result<(bool, u16)> {
         .await?;
 
     let status = response.status().as_u16();
-
-    // 200 = valid, 401/403 = invalid key, 429 = rate limited (key is valid but rate-limited)
     let success = status == 200 || status == 429;
     Ok((success, status))
 }
 
-/// Test an OpenAI API key
+/// Test an OpenAI API key.
 async fn test_openai(credential: &Credential) -> Result<(bool, u16)> {
     let token = credential
-        .token
-        .as_ref()
+        .resolved_token()
         .ok_or_else(|| anyhow::anyhow!("Credential has no token"))?;
 
     let client = reqwest::Client::new();
