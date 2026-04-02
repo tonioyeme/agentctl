@@ -1,0 +1,30 @@
+# License
+
+This project is dual-licensed:
+
+## Open Source — AGPL-3.0
+
+For open-source and non-commercial use, this software is licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0).
+
+See [LICENSE-AGPL](LICENSE-AGPL) for the full text.
+
+**What this means:**
+- You can use, modify, and distribute this software freely
+- If you modify it and provide it as a network service, you must release your modifications under AGPL-3.0
+- All derivative works must also be AGPL-3.0
+
+## Commercial License
+
+For proprietary or commercial use where AGPL-3.0 obligations are not acceptable, a commercial license is available.
+
+**Contact:** potato (GitHub: @ppotato)
+
+**Commercial license covers:**
+- Use in proprietary/closed-source products
+- No obligation to release source code
+- No copyleft requirements
+- Priority support available
+
+---
+
+© 2026 potato. All rights reserved.

@@ -1,0 +1,329 @@
+nodes:
+- id: config
+  title: Config system (config.toml + auth.toml loading)
+  tags:
+  - core
+  - phase-1
+  status: done
+- id: registry
+  title: Agent registry (list, lookup, validate agents)
+  tags:
+  - core
+  - phase-1
+  status: done
+- id: platform-trait
+  title: Platform trait (start/stop/restart/status abstraction)
+  tags:
+  - core
+  - phase-1
+  status: done
+- id: launchd-adapter
+  title: launchd platform adapter (macOS)
+  tags:
+  - platform
+  - phase-1
+  status: done
+- id: auth-pool
+  title: Auth pool management (CRUD credentials)
+  tags:
+  - auth
+  - phase-1
+  status: done
+- id: auth-writer-trait
+  title: AuthWriter trait (format abstraction)
+  tags:
+  - auth
+  - phase-1
+  status: done
+- id: auth-writer-profiles-json
+  title: 'AuthWriter: auth-profiles-json format'
+  tags:
+  - auth
+  - phase-1
+  status: done
+- id: auth-sync
+  title: Auth sync engine (push pool → agent configs)
+  tags:
+  - auth
+  - phase-1
+  status: done
+- id: logs
+  title: Log viewer (tail, follow, interleave)
+  tags:
+  - monitoring
+  - phase-1
+  status: done
+- id: output
+  title: Output formatting (table, JSON, color)
+  tags:
+  - core
+  - phase-1
+  status: done
+- id: health
+  title: Health checking (process alive + HTTP endpoint)
+  tags:
+  - monitoring
+  - phase-2
+  status: done
+- id: usage
+  title: Token usage aggregation & cost estimates
+  tags:
+  - monitoring
+  - phase-2
+  status: done
+- id: systemd-adapter
+  title: systemd platform adapter (Linux)
+  tags:
+  - platform
+  - phase-3
+  status: done
+- id: process-adapter
+  title: Process platform adapter (manual spawn + PID)
+  tags:
+  - platform
+  - phase-3
+  status: done
+- id: auth-writer-yaml
+  title: 'AuthWriter: YAML field format'
+  tags:
+  - auth
+  - phase-3
+  status: done
+- id: auth-writer-env
+  title: 'AuthWriter: environment variable format'
+  tags:
+  - auth
+  - phase-3
+  status: done
+- id: auth-writer-dotenv
+  title: 'AuthWriter: .env file format'
+  tags:
+  - auth
+  - phase-3
+  status: done
+- id: cli-scaffold
+  title: CLI scaffold (clap, main.rs, subcommands)
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-status
+  title: agentctl status [agent]
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-start-stop
+  title: agentctl start/stop/restart <agent>
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-list
+  title: agentctl list
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-logs
+  title: agentctl logs <agent> [-f]
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-auth
+  title: agentctl auth list/add/use/test/sync/import
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-init
+  title: agentctl init (auto-discovery)
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: cmd-health
+  title: agentctl health [agent]
+  tags:
+  - cli
+  - phase-2
+  status: done
+- id: cmd-usage
+  title: agentctl usage [agent] --period
+  tags:
+  - cli
+  - phase-2
+  status: done
+- id: cmd-logs-all
+  title: agentctl logs --all (interleaved multi-agent)
+  tags:
+  - cli
+  - phase-2
+  status: done
+- id: cargo-init
+  title: cargo init + Cargo.toml with dependencies
+  tags:
+  - setup
+  - phase-1
+  status: done
+- id: monitor
+  title: Real-time monitoring dashboard (TUI)
+  tags:
+  - monitoring
+  - phase-2
+  status: done
+- id: cmd-monitor
+  title: agentctl monitor (real-time TUI dashboard)
+  tags:
+  - cli
+  - phase-2
+  status: done
+- id: cmd-bot
+  title: agentctl bot (Telegram bot setup)
+  tags:
+  - cli
+  - phase-3
+  status: done
+- id: cmd-config
+  title: agentctl config show
+  tags:
+  - cli
+  - phase-1
+  status: done
+- id: alert
+  title: Alert system (notifications)
+  tags:
+  - monitoring
+  - phase-2
+  status: done
+edges:
+- from: registry
+  to: config
+  relation: depends_on
+- from: auth-pool
+  to: config
+  relation: depends_on
+- from: launchd-adapter
+  to: platform-trait
+  relation: depends_on
+- from: systemd-adapter
+  to: platform-trait
+  relation: depends_on
+- from: process-adapter
+  to: platform-trait
+  relation: depends_on
+- from: platform-trait
+  to: registry
+  relation: depends_on
+- from: auth-writer-profiles-json
+  to: auth-writer-trait
+  relation: depends_on
+- from: auth-writer-yaml
+  to: auth-writer-trait
+  relation: depends_on
+- from: auth-writer-env
+  to: auth-writer-trait
+  relation: depends_on
+- from: auth-writer-dotenv
+  to: auth-writer-trait
+  relation: depends_on
+- from: auth-sync
+  to: auth-pool
+  relation: depends_on
+- from: auth-sync
+  to: auth-writer-trait
+  relation: depends_on
+- from: auth-writer-trait
+  to: config
+  relation: depends_on
+- from: cli-scaffold
+  to: cargo-init
+  relation: depends_on
+- from: cmd-status
+  to: cli-scaffold
+  relation: depends_on
+- from: cmd-status
+  to: launchd-adapter
+  relation: depends_on
+- from: cmd-status
+  to: output
+  relation: depends_on
+- from: cmd-start-stop
+  to: cli-scaffold
+  relation: depends_on
+- from: cmd-start-stop
+  to: launchd-adapter
+  relation: depends_on
+- from: cmd-list
+  to: cli-scaffold
+  relation: depends_on
+- from: cmd-list
+  to: registry
+  relation: depends_on
+- from: cmd-list
+  to: output
+  relation: depends_on
+- from: cmd-logs
+  to: cli-scaffold
+  relation: depends_on
+- from: cmd-logs
+  to: logs
+  relation: depends_on
+- from: cmd-auth
+  to: cli-scaffold
+  relation: depends_on
+- from: cmd-auth
+  to: auth-sync
+  relation: depends_on
+- from: cmd-auth
+  to: auth-writer-profiles-json
+  relation: depends_on
+- from: cmd-init
+  to: cli-scaffold
+  relation: depends_on
+- from: cmd-init
+  to: registry
+  relation: depends_on
+- from: cmd-init
+  to: auth-pool
+  relation: depends_on
+- from: cmd-health
+  to: health
+  relation: depends_on
+- from: cmd-health
+  to: cmd-status
+  relation: depends_on
+- from: cmd-usage
+  to: usage
+  relation: depends_on
+- from: cmd-logs-all
+  to: cmd-logs
+  relation: depends_on
+- from: logs
+  to: registry
+  relation: depends_on
+- from: output
+  to: cargo-init
+  relation: depends_on
+- from: health
+  to: launchd-adapter
+  relation: depends_on
+- from: health
+  to: registry
+  relation: depends_on
+- from: usage
+  to: registry
+  relation: depends_on
+- from: cmd-monitor
+  to: monitor
+  relation: depends_on
+- from: monitor
+  to: registry
+  relation: depends_on
+- from: cmd-config
+  to: config
+  relation: depends_on
+- from: alert
+  to: registry
+  relation: depends_on

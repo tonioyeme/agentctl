@@ -1,0 +1,40 @@
+# Commercial License Agreement
+
+## agentctl — AI Agent Process Manager
+
+This Commercial License Agreement ("Agreement") is between the licensee ("You") and potato ("Licensor").
+
+### Grant of License
+
+Subject to the terms of this Agreement and payment of applicable fees, Licensor grants You a non-exclusive, non-transferable, worldwide license to:
+
+1. Use, copy, and modify the Software for internal business purposes
+2. Distribute the Software as part of Your proprietary products
+3. Create derivative works without obligation to release source code
+
+### Restrictions
+
+You may NOT:
+1. Sublicense, sell, or transfer this license to third parties
+2. Remove or alter any proprietary notices
+3. Use the Software to compete directly with agentctl as a standalone product
+
+### Support
+
+Commercial licensees receive:
+- Priority bug fixes
+- Direct communication channel
+- Feature request consideration
+
+### Warranty Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+### Contact
+
+To obtain a commercial license, contact:
+- GitHub: @ppotato
+
+---
+
+© 2026 potato. All rights reserved.
