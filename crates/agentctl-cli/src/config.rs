@@ -101,6 +101,9 @@ pub struct AgentConfig {
     pub log_out: Option<String>,
     #[serde(default)]
     pub log_err: Option<String>,
+    /// Application-level log (supports glob, e.g. "/tmp/openclaw/openclaw-*.log")
+    #[serde(default)]
+    pub log_app: Option<String>,
     #[serde(default)]
     pub config: Option<String>,
     #[serde(default)]
@@ -262,6 +265,30 @@ impl AgentConfig {
         self.log_err.as_ref().map(|p| expand_path(p))
     }
 
+    /// Get the resolved application log path (supports glob, picks latest match)
+    pub fn log_app_path(&self) -> Option<PathBuf> {
+        let pattern = self.log_app.as_ref()?;
+        let expanded = expand_path(pattern);
+        let expanded_str = expanded.to_str().unwrap_or("");
+
+        // If it contains glob chars, find the latest matching file
+        if expanded_str.contains('*') || expanded_str.contains('?') {
+            let mut matches: Vec<PathBuf> = glob::glob(expanded_str)
+                .ok()?
+                .filter_map(|e| e.ok())
+                .collect();
+            // Sort by modification time, latest first
+            matches.sort_by(|a, b| {
+                let ma = a.metadata().and_then(|m| m.modified()).unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+                let mb = b.metadata().and_then(|m| m.modified()).unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+                mb.cmp(&ma)
+            });
+            matches.into_iter().next()
+        } else {
+            Some(expanded)
+        }
+    }
+
     /// Get the expanded config path
     #[allow(dead_code)]
     pub fn config_path(&self) -> Option<PathBuf> {
@@ -370,6 +397,7 @@ telegram_chat_id = "12345"
                 workdir: None,
                 log_out: None,
                 log_err: None,
+                log_app: None,
                 config: None,
                 health_endpoint: None,
                 usage_endpoint: None,
@@ -395,6 +423,7 @@ telegram_chat_id = "12345"
                 workdir: None,
                 log_out: None,
                 log_err: None,
+                log_app: None,
                 config: None,
                 health_endpoint: None,
                 usage_endpoint: None,

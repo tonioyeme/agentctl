@@ -42,3 +42,10 @@ mod import;
 pub use credential::{Credential, UsageStats, TestResult};
 pub use pool::AuthPool;
 pub use test_credential::{test_credential, test_all};
+
+// Re-export key claude types for convenience
+pub use claude::{
+    Client as ClaudeClient,
+    Tool, ToolHandler, ToolOutput, AgentLoopResult,
+    Message, ContentBlock, ToolResultBlock,
+};

@@ -21,6 +21,22 @@ pub fn show_logs(agent: &AgentConfig, lines: usize) -> Result<()> {
 
     print!("{}", String::from_utf8_lossy(&output.stdout));
 
+    // Also show app log if configured (e.g. application-level log with glob)
+    if let Some(app_path) = agent.log_app_path() {
+        if app_path.exists() {
+            let app_output = Command::new("tail")
+                .args(["-n", &lines.to_string(), app_path.to_str().unwrap_or("")])
+                .output()
+                .context("Failed to run tail on app log")?;
+
+            let app_content = String::from_utf8_lossy(&app_output.stdout);
+            if !app_content.is_empty() {
+                eprintln!("{}", format!("--- app log: {} ---", app_path.display()).dimmed());
+                eprint!("{}", app_content);
+            }
+        }
+    }
+
     // Also show error log if it exists
     if let Some(err_path) = agent.log_err_path() {
         if err_path.exists() {
@@ -42,9 +58,11 @@ pub fn show_logs(agent: &AgentConfig, lines: usize) -> Result<()> {
 
 /// Follow (tail -f) logs for a single agent
 pub fn follow_logs(agent: &AgentConfig) -> Result<()> {
+    // Prefer log_app if available (more useful for app-level logs), fall back to log_out
     let log_path = agent
-        .log_out_path()
-        .ok_or_else(|| anyhow::anyhow!("Agent '{}' has no log_out configured", agent.name))?;
+        .log_app_path()
+        .or_else(|| agent.log_out_path())
+        .ok_or_else(|| anyhow::anyhow!("Agent '{}' has no log configured", agent.name))?;
 
     if !log_path.exists() {
         anyhow::bail!("Log file not found: {}", log_path.display());

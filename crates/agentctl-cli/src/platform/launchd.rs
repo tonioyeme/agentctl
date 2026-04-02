@@ -505,6 +505,7 @@ mod tests {
             workdir: None,
             log_out: None,
             log_err: None,
+                    log_app: None,
             config: None,
             health_endpoint: None,
             usage_endpoint: None,

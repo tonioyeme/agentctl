@@ -867,6 +867,7 @@ fn cmd_init(config_path: &Path) -> Result<()> {
                 workdir: meta.workdir,
                 log_out: meta.log_out,
                 log_err: meta.log_err,
+                    log_app: None,
                 config: meta.config_path,
                 health_endpoint: meta.port.map(|p| format!("http://localhost:{}", p)),
                 usage_endpoint: None,
@@ -1061,6 +1062,7 @@ fn cmd_add_agent(config_path: &Path) -> Result<()> {
         workdir: None,
         log_out: if log_out.is_empty() { None } else { Some(log_out) },
         log_err: None,
+                    log_app: None,
         config: None,
         health_endpoint: if health_endpoint.is_empty() {
             None
@@ -1087,8 +1089,8 @@ async fn cmd_bot(config_path: &Path, command: BotCommands) -> Result<()> {
             bot::setup(&token, config_path).await?;
         }
         BotCommands::Run => {
-            // TODO: Implement bot run command
-            unimplemented!("Bot run command not yet implemented");
+            let config = config::AppConfig::load(config_path)?;
+            bot::run(&config).await?;
         }
     }
     Ok(())
